@@ -64,10 +64,10 @@ case_options['use_nofire'] = '.true.'
 if mode == 'default':
   case_options['nu_com'] = 'RD'
   if param == 'default':
-    case_options['paramfile'] = inputdata+'/atm/datm7/CLM1PT_data/SPRUCE_data/clm_params_SPRUCE_20231120_spruceroot.nc_CNP_P'
+    case_options['paramfile'] = inputdata+'/atm/datm7/CLM1PT_data/SPRUCE_data/clm_params_SPRUCE_20260723_US-SPR_ICB20TRCNPRDCTCBC_default_full.nc'
   elif param == 'optim':
     ##case_options['paramfile'] = inputdata+'/atm/datm7/CLM1PT_data/SPRUCE_data/clm_params_SPRUCE_UQ_20231118_g03067.nc_npcompet'
-    case_options['paramfile'] = inputdata+'/atm/datm7/CLM1PT_data/SPRUCE_data/clm_params_SPRUCE_20260723_US-SPR_ICB20TRCNPRDCTCBC_default_full.nc'
+    case_options['paramfile'] = inputdata+'/atm/datm7/CLM1PT_data/SPRUCE_data/clm_params_SPRUCE_20260723_US-SPR_ICB20TRCNPRDCTCBC_default_full.nc_g01887'
   else:
     raise Exception (f'Unrecognized param option {param}')
 
@@ -75,9 +75,9 @@ elif mode == 'MYCI':
   case_options['nu_com'] = 'MYCI'
 
   if param == 'default':
-    case_options['paramfile'] = inputdata+'/atm/datm7/CLM1PT_data/SPRUCE_data/clm_params_SPRUCE_20260723_US-SPR_ICB20TRCNPRDCTCBC_default_full.nc_npcompet'
+    case_options['paramfile'] = inputdata+'/atm/datm7/CLM1PT_data/SPRUCE_data/clm_params_SPRUCE_20260723_US-SPR_ICB20TRCNPRDCTCBC_default_full.nc_g01887_npcompet'
   elif param == 'optim':
-    case_options['paramfile'] = inputdata+'/atm/datm7/CLM1PT_data/SPRUCE_data/clm_params_SPRUCE_20260809_US-SPR_ICB20TRCNPMYCICTCBC_MYCI_full.nc'
+    case_options['paramfile'] = inputdata+'/atm/datm7/CLM1PT_data/SPRUCE_data/clm_params_SPRUCE_20260909_US-SPR_ICB20TRCNPMYCICTCBC_MYCI_full.nc_g03302'
   else:
     raise Exception (f'Unrecognized param option {param}')
 
@@ -96,7 +96,8 @@ postproc_col  = ['TBOT', 'TSOI', 'H2OSFC', 'H2OSOI', 'GPP', 'NEE', 'NEP', 'NPP',
                  'LITR1C_vr','LITR2C_vr','LITR3C_vr', 'LITR1N_vr','LITR2N_vr','LITR3N_vr',
                  'LITR1P_vr','LITR2P_vr','LITR3P_vr', 'ZWT', 'FPI', 'FPG_P', 'FPI_P',
                  'ACTUAL_IMMOB','ACTUAL_IMMOB_P']
-postproc_pft = ['AGNPP','TLAI','FROOTC_ALLOC','GPP','NPP','MR','AR','GR','XR','TOTVEGC','TOTVEGC_ABG','DEADSTEMC',
+postproc_pft = ['AGNPP','TLAI','FROOTC_ALLOC','GPP','NPP','MR','AR','GR','XR','TOTVEGC','TOTVEGC_ABG',
+                'LEAFC','FROOTC','LIVECROOTC','DEADCROOTC','LIVESTEMC','DEADSTEMC',
                 'AVAILC','CPOOL','NPOOL','PPOOL','XSMRPOOL','RETRANSN_TO_NPOOL','RETRANSP_TO_PPOOL',
                 'PLANT_NDEMAND','PLANT_PDEMAND','SMINN_TO_NPOOL','SMINP_TO_PPOOL']
 if mode == 'modified' or mode == 'MYCI':

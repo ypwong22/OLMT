@@ -61,9 +61,9 @@ def create_ensemble_script(self, walltime=24):
         myfile.write('#!/bin/bash\n')
         if (nnodes > 1):
             # running on non-cli185 nodes have mixed infiniband issue 
-            myfile.write('#SBATCH -p hpcl-cli185\n')
-            myfile.write('#SBATCH -q hpcl-cli185\n')
-            myfile.write('#SBATCH -A hpcl-cli185\n')
+            myfile.write('#SBATCH -p parallel\n')
+            myfile.write('#SBATCH -q normal\n')
+            myfile.write('#SBATCH --constraint=BL\n')
         else:
             myfile.write('#SBATCH -p serial\n')
             myfile.write('#SBATCH -q normal\n')
@@ -119,9 +119,9 @@ def create_multisite_script(self,sites,scriptdir, walltime=24):
         myfile.write('#!/bin/bash\n')
         if (nnodes > 1):
             # running on non-cli185 nodes have mixed infiniband issue 
-            myfile.write('#SBATCH -p hpcl-cli185\n')
-            myfile.write('#SBATCH -q hpcl-cli185\n')
-            myfile.write('#SBATCH -A hpcl-cli185\n')
+            myfile.write('#SBATCH -p parallel\n')
+            myfile.write('#SBATCH -q normal\n')
+            myfile.write('#SBATCH --constraint=BL\n')
         else:
             myfile.write('#SBATCH -p serial\n')
         myfile.write('#SBATCH --exclusive\n')
@@ -172,7 +172,7 @@ def create_multisite_script(self,sites,scriptdir, walltime=24):
       if (self.noslurm):
         myfile.write(self.exeroot+'/e3sm.exe > '+self.rundir+'/e3sm_log.txt &\n\n')
       else:
-        myfile.write('srun -n '+str(self.np)+' -c 1 '+self.exeroot+'/e3sm.exe > '+ \
+        myfile.write('srun -N 1 -n '+str(self.np)+' -c 1 --cpu-bind=threads '+self.exeroot+'/e3sm.exe > '+ \
                 self.rundir+'/e3sm_log.txt &\n\n')
     myfile.write('wait\n')
     myfile.close()

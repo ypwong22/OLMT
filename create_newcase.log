@@ -36,7 +36,7 @@ Batch_system_type is slurm
 job is case.run USER_REQUESTED_WALLTIME 24:0:00 USER_REQUESTED_QUEUE None WALLTIME_FORMAT %H:%M:%S
 job is case.post_run_io USER_REQUESTED_WALLTIME None USER_REQUESTED_QUEUE None WALLTIME_FORMAT %H:%M:%S
 job is case.st_archive USER_REQUESTED_WALLTIME None USER_REQUESTED_QUEUE None WALLTIME_FORMAT %H:%M:%S
- Creating Case directory /scratch/hpcl-cli185/ywo/ELM_SPRUCE/e3sm_cases/20260816_US-SPR_ICB20TRCNPMYCICTCBC_T9.00eCO2_MYCI_full
-copying /home/ywo/models/ELM_SPRUCE/cime_config/machines/syslog.noop -> /scratch/hpcl-cli185/ywo/ELM_SPRUCE/e3sm_cases/20260816_US-SPR_ICB20TRCNPMYCICTCBC_T9.00eCO2_MYCI_full/Tools/mach_syslog
-copying /home/ywo/models/ELM_SPRUCE/cime_config/customize/e3sm_compile_wrap.py -> /scratch/hpcl-cli185/ywo/ELM_SPRUCE/e3sm_cases/20260816_US-SPR_ICB20TRCNPMYCICTCBC_T9.00eCO2_MYCI_full/Tools
-copying /scratch/hpcl-cli185/ywo/ELM_SPRUCE/e3sm_cases/20260816_US-SPR_ICB20TRCNPMYCICTCBC_T9.00eCO2_MYCI_full/env_case.xml -> /scratch/hpcl-cli185/ywo/ELM_SPRUCE/e3sm_cases/20260816_US-SPR_ICB20TRCNPMYCICTCBC_T9.00eCO2_MYCI_full/LockedFiles
+ Creating Case directory /scratch/hpcl-cli185/ywo/ELM_SPRUCE/e3sm_cases/20260919_US-SPR_ICB20TRCNPMYCICTCBC_T9.00eCO2_allocation
+copying /home/ywo/models/ELM_SPRUCE/cime_config/machines/syslog.noop -> /scratch/hpcl-cli185/ywo/ELM_SPRUCE/e3sm_cases/20260919_US-SPR_ICB20TRCNPMYCICTCBC_T9.00eCO2_allocation/Tools/mach_syslog
+copying /home/ywo/models/ELM_SPRUCE/cime_config/customize/e3sm_compile_wrap.py -> /scratch/hpcl-cli185/ywo/ELM_SPRUCE/e3sm_cases/20260919_US-SPR_ICB20TRCNPMYCICTCBC_T9.00eCO2_allocation/Tools
+copying /scratch/hpcl-cli185/ywo/ELM_SPRUCE/e3sm_cases/20260919_US-SPR_ICB20TRCNPMYCICTCBC_T9.00eCO2_allocation/env_case.xml -> /scratch/hpcl-cli185/ywo/ELM_SPRUCE/e3sm_cases/20260919_US-SPR_ICB20TRCNPMYCICTCBC_T9.00eCO2_allocation/LockedFiles

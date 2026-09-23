@@ -24,7 +24,8 @@ elif mode == 'MYCI':
   modelroot = os.environ['HOME']+'/models/ELM_SPRUCE'  #Modified model directory
 else:
   raise Exception(f'Unrecognized mode {mode}')
-ensemble_mode = 'full' # 'full' or 'OAT'
+ensemble_mode = '' # 'full' or 'OAT'
+
 
 #We are going to use a pre-built executable. Set exeroot='' to build 
 #exeroot = '/gpfs/wolf2/cades/cli185/scratch/zdr/e3sm_run/20240812_US-SPR_ICB1850CNRDCTCBC_ad_spinup/bld'
@@ -33,7 +34,9 @@ exeroot = ''
 sites = 'US-SPR'           #Site or list of sites (6-character FLUXNET ID) or 'all for all sites in group
 sitegroup = 'AmeriFlux'    #Sites defined in <inputdata>/lnd/clm2/PTCLM/<sitegroup>_sitedata.txt
 mettype = 'site'           #Site or reanalysis product
-case_suffix = f'{mode}_{ensemble_mode}'         #Identifier for cases (leave blank if none)
+#case_suffix = f'{mode}_{ensemble_mode}'         #Identifier for cases (leave blank if none)
+#case_suffix = 'CNPforVerity'
+case_suffix = 'allocation'
 
 use_cpl_bypass = True     #Coupler bypass for meteorology
 use_SP         = False     #Use Satellite phenolgy mode (doesn't yet work with FATES-SP)
@@ -71,9 +74,15 @@ elif mode == 'MYCI':
 
   if ensemble_mode == 'full':
     ##case_options['paramfile'] = inputdata+'/atm/datm7/CLM1PT_data/SPRUCE_data/clm_params_SPRUCE_UQ_20231118_g03067.nc_npcompet'
-    case_options['paramfile'] = inputdata+'/atm/datm7/CLM1PT_data/SPRUCE_data/clm_params_SPRUCE_20260723_US-SPR_ICB20TRCNPRDCTCBC_default_full.nc_npcompet'
+    case_options['paramfile'] = inputdata+'/atm/datm7/CLM1PT_data/SPRUCE_data/clm_params_SPRUCE_20260723_US-SPR_ICB20TRCNPRDCTCBC_default_full.nc_g01887_npcompet'
   elif ensemble_mode == 'OAT':
-    case_options['paramfile'] = inputdata+'/atm/datm7/CLM1PT_data/SPRUCE_data/clm_params_SPRUCE_20231120_spruceroot.nc_npcompet'
+    case_options['paramfile'] = inputdata+'/atm/datm7/CLM1PT_data/SPRUCE_data/clm_params_SPRUCE_20260723_US-SPR_ICB20TRCNPRDCTCBC_default_full.nc_g01887_npcompet'
+  elif ensemble_mode == '':
+    if case_suffix == 'CNPforVerity':
+      # I did this before g03302 became available - it's okay because it's an information analysis for her C:N:P chemistry measurements not for a paper.
+      case_options['paramfile'] = inputdata+'/atm/datm7/CLM1PT_data/SPRUCE_data/clm_params_SPRUCE_20260831_US-SPR_ICB20TRCNPMYCICTCBC_MYCI_full.nc_g00882'
+    else:
+      case_options['paramfile'] = inputdata+'/atm/datm7/CLM1PT_data/SPRUCE_data/clm_params_SPRUCE_20260909_US-SPR_ICB20TRCNPMYCICTCBC_MYCI_full.nc_g03302'
   else:
     raise Exception(f'Unrecognized ensemble mode = {ensemble_mode}')
 
@@ -87,19 +96,29 @@ if mode == 'default':
   ensemble_file  = '' # '/ccsopen/home/ywo/Git/elm_nutrients/calibration_files/mcsamples_UQ_20231118_4000.txt'     #File containing samples (if blank, OLMT will generate one)
 elif mode == 'MYCI':
   if ensemble_mode == 'full':
-    parm_list    = 'parm_file_SPRUCE_20240112'
+    # parm_list    = 'parm_file_SPRUCE_20240112'
+    parm_list    = 'parm_file_SPRUCE_20240112_narrowed'
     ensemble_file  = '' # '/ccsopen/home/ywo/models/OLMT_SPRUCE/mcsamples_UQ_20240112_4000.txt'     #File containing samples (if blank, OLMT will generate one)
   elif ensemble_mode == 'OAT':
     parm_list    = '/ccsopen/home/ywo/Git/elm_nutrients/calibration_files/parm_file_20260224_OAT'
     ensemble_file  = '/ccsopen/home/ywo/Git/elm_nutrients/calibration_files/mcsamples_20260224_OAT.txt'     #File containing samples (if blank, OLMT will generate one)
 
+if case_suffix == 'CNPforVerity':
+  parm_list     = 'parm_file_SPRUCE_20260911'
+  ensemble_file = ''
+
+if case_suffix == 'allocation':
+  parm_list     = 'parm_file_SPRUCE_20260919'
+  ensemble_file = ''
 
 nsamples       =  4000    #number of samples to run
 np_ensemble    =  480     #number of ensemble numbers to run in parallel (MUST be <= nsamples)
 
 
 postproc_col  = ['GPP', 'NEE', 'NEP', 'NPP', 'MR', 'AR', 'HR', 'TOTLITC', 'TOTSOMC', 'FPG', 'FPI', 'FPG_P', 'FPI_P']
-postproc_pft = ['AGNPP','TLAI','FROOTC_ALLOC','GPP','NPP','MR','AR','GR','XR','TOTVEGC','TOTVEGC_ABG','XSMRPOOL','AVAILC',
+postproc_pft = ['AGNPP','TLAI','FROOTC_ALLOC','GPP','NPP','MR','AR','GR','XR','TOTVEGC','TOTVEGC_ABG',
+                'LEAFC','FROOTC','LIVECROOTC','DEADCROOTC','LIVESTEMC','DEADSTEMC',
+                'AVAILC','CPOOL','NPOOL','PPOOL','XSMRPOOL','RETRANSN_TO_NPOOL','RETRANSP_TO_PPOOL',
                 'PLANT_NDEMAND','PLANT_PDEMAND','SMINN_TO_NPOOL','SMINP_TO_PPOOL']
 if mode == 'MYCI':
    postproc_pft += ['FPG_PATCH', 'FPG_P_PATCH',

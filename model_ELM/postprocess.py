@@ -107,7 +107,8 @@ def postprocess(self, var, index=0, gindex=0, startyear=-1, endyear=9999, hnum=0
       values_out = do_dailytomonthly(values)
       nperyear_out = 12
     elif (annualmean):
-      if self.site == 'US-SPR' and var == 'TLAI':
+      # ensure both TLAI and TLAI_pft are caught
+      if self.site == 'US-SPR' and var.split('_')[0] == 'TLAI':
           # do annual maximum composite
         if (hist_nhtfrq == 0):
             values_out = do_monthlytoannual_max(values)

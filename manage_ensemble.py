@@ -17,6 +17,8 @@ parser = OptionParser()
 
 parser.add_option("--case", dest="case", default="", \
                   help="Case name")
+parser.add_option("--postproc_only", action="store_true", dest="postproc_only", \
+                  default=False, help="Skip ensemble simulations and only post-process existing output")
 (options, args) = parser.parse_args()
 
 #Load case object
@@ -130,49 +132,64 @@ def postprocess_ensemble(n):
 
 workdir = os.getcwd()
 
-processes=[]
-process_jobnum=[]
-process_hang=[]    #Keep track of how long process has been hanging
-mycase.postprocessed=np.zeros([mycase.nsamples],int)
-n_job = 1
-if (mycase.noslurm == False):
-    process_nodes = []
-    mynodes = get_nodelist()
+if not options.postproc_only:
+    processes=[]
+    process_jobnum=[]
+    process_hang=[]    #Keep track of how long process has been hanging
+    mycase.postprocessed=np.zeros([mycase.nsamples],int)
+    n_job = 1
+    if (mycase.noslurm == False):
+        process_nodes = []
+        mynodes = get_nodelist()
 
-print(mynodes)
+    print(mynodes)
 
-#Run the simulations 
-while (n_job <= mycase.nsamples):
-  pactive = active_processes(processes,process_jobnum,process_hang)
-  if (sum(pactive) < int(mycase.np_ensemble)):
-    jobst = str(100000+n_job)
-    rundir = mycase.runroot+'/UQ/'+mycase.casename+'/g'+jobst[1:]+'/'
-    log_file_path = f"{rundir}e3sm_log.txt"
-    #Copy relevant files
-    mycase.ensemble_copy(n_job)
-    with open(log_file_path, "w") as log_file:
-       if (mycase.noslurm == False):
-         node_submit=get_node_submit(pactive,process_nodes,mynodes)
-         command = ['srun -n '+str(mycase.np)+' -c 1 -w '+mynodes[node_submit]+' '+mycase.exeroot+'/e3sm.exe']
-         process_nodes.append(node_submit)
-       else:
-         command = [mycase.exeroot+'/e3sm.exe']
-       print(command, flush=True)
-       process = subprocess.Popen(command, shell=True, stderr=subprocess.STDOUT, cwd=rundir, stdout=log_file)
-       processes.append(process)
-       process_jobnum.append(n_job)
-       process_hang.append(0)
-    n_job=n_job+1
-  else:
-    time.sleep(1)
+    # estimated memory need per member, GB -> MB
+    memory_per_member_mb = int(np.ceil(1.3*1024))
 
-while (sum(pactive) > 0):
-    pactive = active_processes(processes,process_jobnum,process_hang)
-    time.sleep(1)
+    # schedulable memory on pathfinder
+    node_memory_mb = 474040
+    members_per_node = int(np.floor(min(mycase.npernode/mycase.np, float(node_memory_mb)/memory_per_member_mb)))
 
-mycase.create_pkl()   # snapshot current state so workers can load a consistent copy
+    #Run the simulations
+    while (n_job <= mycase.nsamples):
+      pactive = active_processes(processes,process_jobnum,process_hang)
+      if (sum(pactive) < int(mycase.np_ensemble)):
+        jobst = str(100000+n_job)
+        rundir = mycase.runroot+'/UQ/'+mycase.casename+'/g'+jobst[1:]+'/'
+        log_file_path = f"{rundir}e3sm_log.txt"
+        #Copy relevant files
+        mycase.ensemble_copy(n_job)
+        with open(log_file_path, "w") as log_file:
+           if (mycase.noslurm == False):
+             node_submit=get_node_submit(pactive,process_nodes,mynodes)
+             ## command = ['srun -n '+str(mycase.np)+' -c 1 -w '+mynodes[node_submit]+' '+mycase.exeroot+'/e3sm.exe']
+             # fix pathfinder CPU binding and unavailable memory errors
+             command = ('srun --exclusive -N 1 -n '+str(mycase.np)+' -c 1'
+                        +' --mem='+str(memory_per_member_mb)+'M --cpu-bind=threads'
+                        +' -w '+mynodes[node_submit]+' '+mycase.exeroot+'/e3sm.exe')
+             process_nodes.append(node_submit)
+           else:
+             command = [mycase.exeroot+'/e3sm.exe']
+           print(command, flush=True)
+           process = subprocess.Popen(command, shell=True, stderr=subprocess.STDOUT, cwd=rundir, stdout=log_file)
+           processes.append(process)
+           process_jobnum.append(n_job)
+           process_hang.append(0)
+        n_job=n_job+1
+      else:
+        time.sleep(1)
 
-print('Successfully finished the simulation phase.', flush=True)
+    while (sum(pactive) > 0):
+        pactive = active_processes(processes,process_jobnum,process_hang)
+        time.sleep(1)
+
+    mycase.create_pkl()   # snapshot current state so workers can load a consistent copy
+
+    print('Successfully finished the simulation phase.', flush=True)
+else:
+    print('Skipping the simulation phase (--postproc_only).', flush=True)
+
 
 #Moved from above to here to avoid blocking ensemble member submission
 #Postprocess all completed ensemble members now that the run phase is done
@@ -223,7 +240,7 @@ mycase.create_pkl()   # snapshot current state
 print('Successfully finished the postproc phase.', flush=True)
 
 
-##Train surrogate models
+#Train surrogate models
 ##mycase.train_surrogate(mycase.postproc_vars)
 
 ###run GSA

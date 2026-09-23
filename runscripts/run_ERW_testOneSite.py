@@ -9,9 +9,9 @@ import numpy as np
 
 #Get default directories, automatically detect machine if machine_name=''
 #machine, rootdir, inputdata = get_machine_info(machine_name='')
-machine='cades-baseline'
-rootdir='/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM'
-inputdata=rootdir+'/inputdata'
+machine='pathfinder'
+rootdir='/scratch/hpcl-cli185/ywo/E3SM_ERW'
+inputdata='/projects/hpcl-cli185/proj-shared/ywo/E3SM/inputdata'
 
 #set rootdir and inputdata below if you want to override defaults
 caseroot= rootdir+'/case_dirs'
@@ -20,8 +20,8 @@ runroot = rootdir+'/output'
 modelroot = os.environ['HOME']+'/models/E3SM_ERW'  #Existing E3SM code directory
 
 #We are going to use a pre-built executable. Set exeroot='' to build 
-#exeroot = '/gpfs/wolf2/cades/cli185/scratch/zdr/e3sm_run/20240813_region_ICB1850CNRDCTCBC_ad_spinup/bld/'
-#exeroot = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/output/20250429_HBR_ICB20TRCNPRDCTCBC_z0mr_lowSolRaderw/bld'
+#exeroot = '/projects/hpcl-cli185/scratch/zdr/e3sm_run/20240813_region_ICB1850CNRDCTCBC_ad_spinup/bld/'
+#exeroot = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/output/20250429_HBR_ICB20TRCNPRDCTCBC_z0mr_lowSolRaderw/bld'
 exeroot = ''
 
 #----------------------Required inputs---------------------------------------------
@@ -95,45 +95,45 @@ case_options={}
 if sites in ['HBR','UC_Davis','UIEF']:
   #Use Custom CONUS files
   if sites == 'HBR':
-    case_options['surffile'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/PTCLM/' + sites + '/surfdata_erw_TOP_FMAX_UP.nc'
+    case_options['surffile'] = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/PTCLM/' + sites + '/surfdata_erw_TOP_FMAX_UP.nc'
   elif sites == 'UIEF':
-    case_options['surffile'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/PTCLM/' + sites + '/surfdata.nc_erw_obs_20250924_g00101.nc'
+    case_options['surffile'] = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/PTCLM/' + sites + '/surfdata.nc_erw_obs' # _20250924_g00101.nc'
   else:
-    case_options['surffile'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/PTCLM/' + sites + '/surfdata.nc_erw_obs'
+    case_options['surffile'] = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/PTCLM/' + sites + '/surfdata.nc_erw_obs'
 
-  case_options['domainfile'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/PTCLM/' + sites + '/domain.nc'
+  case_options['domainfile'] = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/PTCLM/' + sites + '/domain.nc'
 
   # Ctrl will automatically be overwritten using builtin site
-  case_options['pftdynfile'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/PTCLM/' + sites + '/surfdata.pftdyn_erw_ctrl.nc'
+  case_options['pftdynfile'] = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/PTCLM/' + sites + '/surfdata.pftdyn_erw_ctrl.nc'
 
   if sites == 'HBR':
-    case_options['metdir'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/inputdata/atm/datm7/CLM1PT_data/1x1pt_HBR'
+    case_options['metdir'] = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/inputdata/atm/datm7/CLM1PT_data/1x1pt_HBR'
     case_options['use_var_soil_thick'] = '.true.'
     case_options['use_top_solar_rad'] = '.true.'
     #case_options['use_extrasnowlayers'] = '.true.'
 
     # optimized parameter for hydrology
-    case_options['paramfile'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/PTCLM/HBR/clm_params_20250714_HBR_ICB20TRCNPRDCTCBC_erw_00001.nc'
+    case_options['paramfile'] = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/PTCLM/HBR/clm_params_20250714_HBR_ICB20TRCNPRDCTCBC_erw_00001.nc'
   elif sites == 'UIEF':
-    case_options['metdir'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/inputdata/atm/datm7/CLM1PT_data/1x1pt_UIEF'
+    case_options['metdir'] = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/inputdata/atm/datm7/CLM1PT_data/1x1pt_UIEF'
   else:
     mettype = 'crujra'
-    case_options['metdir'] = '/gpfs/wolf2/cades/cli185/world-shared/e3sm/inputdata/atm/datm7/atm_forcing.CRUJRA_trendy_2023/cpl_bypass_full'
+    case_options['metdir'] = '/projects/hpcl-cli185/world-shared/e3sm/inputdata/atm/datm7/atm_forcing.CRUJRA_trendy_2023/cpl_bypass_full'
 
   # transient-only, need finidat
   if nyears_final == 0 and nyears_ad == 0:
     if sites == 'UIEF':
-      case_options['finidat'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/output/20250925_UIEF_ICB1850CNPRDCTCBC_obsForcerw/run/20250925_UIEF_ICB1850CNPRDCTCBC_obsForcerw.elm.r.0404-01-01-00000.nc'
+      case_options['finidat'] = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/output/20250925_UIEF_ICB1850CNPRDCTCBC_obsForcerw/run/20250925_UIEF_ICB1850CNPRDCTCBC_obsForcerw.elm.r.0404-01-01-00000.nc'
     elif sites == 'HBR':
-      #case_options['finidat'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/output/20250623_HBR_ICB1850CNPRDCTCBC_z0mr_lowRateerw/run/20250623_HBR_ICB1850CNPRDCTCBC_z0mr_lowRateerw.elm.r.0408-01-01-00000.nc'
-      case_options['finidat'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/output/20250730_HBR_ICB20TRCNPRDCTCBC_phi0.2_div10000erw/run/20250730_HBR_ICB20TRCNPRDCTCBC_phi0.2_div10000erw.elm.r.1998-01-01-00000.nc'
+      #case_options['finidat'] = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/output/20250623_HBR_ICB1850CNPRDCTCBC_z0mr_lowRateerw/run/20250623_HBR_ICB1850CNPRDCTCBC_z0mr_lowRateerw.elm.r.0408-01-01-00000.nc'
+      case_options['finidat'] = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/output/20250730_HBR_ICB20TRCNPRDCTCBC_phi0.2_div10000erw/run/20250730_HBR_ICB20TRCNPRDCTCBC_phi0.2_div10000erw.elm.r.1998-01-01-00000.nc'
 
 else:
   #Use Custom CONUS files
-  case_options['surfdata_global'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/surfdata_map/surfdata_conus_erw_on_simyr1850_c211019.nc'
-  case_options['domain_global'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/inputdata/share/domains/domain.clm/domain.lnd.conus_erw_jra.240712.nc'
-  case_options['pftdyn_global'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/surfdata_map/erw_ensemble_JRA55/landuse.conus_erw_on_combined_simyr1850-2100_c240508_ensemble_1.nc'
-  case_options['metdir'] = '/gpfs/wolf2/cades/cli185/world-shared/e3sm/inputdata/atm/datm7/atm_forcing.CRUJRA_trendy_2023/cpl_bypass_full'
+  case_options['surfdata_global'] = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/surfdata_map/surfdata_conus_erw_on_simyr1850_c211019.nc'
+  case_options['domain_global'] = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/inputdata/share/domains/domain.clm/domain.lnd.conus_erw_jra.240712.nc'
+  case_options['pftdyn_global'] = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/surfdata_map/erw_ensemble_JRA55/landuse.conus_erw_on_combined_simyr1850-2100_c240508_ensemble_1.nc'
+  case_options['metdir'] = '/projects/hpcl-cli185/world-shared/e3sm/inputdata/atm/datm7/atm_forcing.CRUJRA_trendy_2023/cpl_bypass_full'
 
 if (use_erw):
   case_options['use_erw'] = '.true.'
@@ -145,9 +145,9 @@ if (use_erw):
   else:
     case_options['nyear_erw_calibrate'] = 43
   if sites == 'UIEF':
-    case_options['elm_erw_paramfile'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/paramdata/clm_erw_UIEF_params_c250730.nc'
+    case_options['elm_erw_paramfile'] = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/paramdata/clm_erw_UIEF_params_c250730.nc'
   else:
-    case_options['elm_erw_paramfile'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/paramdata/clm_erw_params_c250730.nc'
+    case_options['elm_erw_paramfile'] = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/paramdata/clm_erw_params_c250730.nc'
   case_options['use_erw_verbose'] = 0
   if 'appCtrl' in case_suffix:
     # However, need to edit the rain-snow threshold when building for HBR

@@ -12,8 +12,10 @@ import pandas as pd
 
 parser = OptionParser()
 
-case_prefix = '20260809'
-case_suffix = 'MYCI_full'
+#case_prefix = '20260913'
+#case_suffix = 'CNPforVerity'
+case_prefix = '20260919'
+case_suffix = 'allocation'
 mode = 'MYCI' # 'RD' or 'MYCI'
 case_base = f'{case_prefix}_US-SPR_ICB20TRCNP{mode}CTCBC_{case_suffix}'
 case_treatments = [f'{case_prefix}_US-SPR_ICB20TRCNP{mode}CTCBC_{trt}_{case_suffix}' for trt in \
@@ -123,14 +125,22 @@ res_co2 = regress_uncert(myobs.loc[['T0.00eCO2','T2.25eCO2','T4.50eCO2','T6.75eC
 
 # populate the obs object
 # this round of optimization does not focus on biomass
-for vv in ['AGNPP_Spruce','AGNPP_Tamarack','AGNPP_Shrub','NPP_moss','BGNPP_TreeShrub','HR']:
+if case_suffix == 'allocation':
+    obs_var_list = ['AGNPP_Spruce','AGNPP_Tamarack','AGNPP_Shrub','NPP_moss','BGNPP_TreeShrub','HR',
+                    'AGBiomass_Spruce', 'AGBiomass_Tamarack', 'AGBiomass_Shrub', 'LAImax_Spruce', 'LAImax_Tamarack', 'LAImax_Shrub']
+    sim_var_list = ['AGNPP_Spruce','AGNPP_Tamarack','AGNPP_Shrub','NPP_moss','BGNPP_TreeShrub','HR',
+                    'AGBiomass_Spruce', 'AGBiomass_Tamarack', 'AGBiomass_Shrub', 'LAImax_Spruce', 'LAImax_Tamarack', 'LAImax_Shrub',
+                    'FROOTC_Spruce','FROOTC_Tamarack','FROOTC_Shrub','CROOTC_Spruce','CROOTC_Tamarack','CROOTC_Shrub']
+else:
+    obs_var_list = sim_var_list = ['AGNPP_Spruce','AGNPP_Tamarack','AGNPP_Shrub','NPP_moss','BGNPP_TreeShrub','HR']
+for vv in obs_var_list:
    mycase.obs[f'{vv}_slope'] = np.array([float(res.loc[vv, 'slope']), float(res_co2.loc[vv, 'slope'])])
-   mycase.obs_err[f'{vv}_slope'] = np.array([float(res.loc[vv, 'slope_se_fit']), 
-                                             float(res_co2.loc[vv, 'slope_se_fit'])])
+   mycase.obs_err[f'{vv}_slope'] = np.array([float(res.loc[vv, 'slope_sd_meas']), 
+                                             float(res_co2.loc[vv, 'slope_sd_meas'])])
 
    mycase.obs[f'{vv}_intercept'] = np.array([float(res.loc[vv, 'intercept']), float(res_co2.loc[vv, 'intercept'])])
-   mycase.obs_err[f'{vv}_intercept'] = np.array([float(res.loc[vv, 'intercept_se_fit']), 
-                                                 float(res_co2.loc[vv, 'intercept_se_fit'])])
+   mycase.obs_err[f'{vv}_intercept'] = np.array([float(res.loc[vv, 'intercept_sd_meas']), 
+                                                 float(res_co2.loc[vv, 'intercept_sd_meas'])])
    ##mycase.obs[f'{vv}_T0.00'] = myobs.loc['T0.00', vv].mean() # not enough measurement in TAMB
    ##mycase.obs_err[f'{vv}_T0.00'] = rel_sd[vv] * myobs.loc['T0.00', vv].mean() # not enough measurement in TAMB
 
@@ -189,9 +199,10 @@ sphagnum_fraction = sphagnum_fraction.T.sort_index()
 tair = []
 tair_co2 = []
 output = {}
-for vv in ['AGNPP_Spruce','AGNPP_Tamarack','AGNPP_Shrub','NPP_moss','BGNPP_TreeShrub','HR']:
+for vv in sim_var_list:
    output[vv] = []
    output[f'{vv}_CO2'] = []
+
 for case, plot in zip(case_treatments, plot_treatments):
 
   with open(os.path.join(os.environ['HOME'],'models','OLMT','pklfiles', case+'.pkl'),'rb') as f:
@@ -219,6 +230,24 @@ for case, plot in zip(case_treatments, plot_treatments):
                                    temp.output['FROOTC_ALLOC_pft3'] * 0.14 * 86400 * 365 + \
                                    temp.output['FROOTC_ALLOC_pft11'] * 0.25 * 86400 * 365)
   output['HR'+suffix].append(temp.output['HR'] * 86400 * 365)
+
+  if case_suffix == 'allocation':
+     output['AGBiomass_Spruce'+suffix].append(temp.output['TOTVEGC_ABG_pft2'] * 0.36)
+     output['AGBiomass_Tamarack'+suffix].append(temp.output['TOTVEGC_ABG_pft3'] * 0.14)
+     output['AGBiomass_Shrub'+suffix].append(temp.output['TOTVEGC_ABG_pft11'] * 0.25)
+
+     output['LAImax_Spruce'+suffix].append(temp.output['TLAI_pft2'] * 0.36)
+     output['LAImax_Tamarack'+suffix].append(temp.output['TLAI_pft3'] * 0.14)
+     output['LAImax_Shrub'+suffix].append(temp.output['TLAI_pft11'] * 0.25)
+
+     output['FROOTC_Spruce'+suffix].append(temp.output['FROOTC_pft2'] * 0.36)
+     output['FROOTC_Tamarack'+suffix].append(temp.output['FROOTC_pft3'] * 0.14)
+     output['FROOTC_Shrub'+suffix].append(temp.output['FROOTC_pft11'] * 0.25)
+
+     output['CROOTC_Spruce'+suffix].append((temp.output['LIVECROOTC_pft2'] + temp.output['DEADCROOTC_pft2']) * 0.36)
+     output['CROOTC_Tamarack'+suffix].append((temp.output['LIVECROOTC_pft3'] + temp.output['DEADCROOTC_pft3']) * 0.14)
+     output['CROOTC_Shrub'+suffix].append((temp.output['LIVECROOTC_pft11'] + temp.output['DEADCROOTC_pft11']) * 0.25)
+
 tair = np.concatenate(tair)
 tair_co2 = np.concatenate(tair_co2)
 for vv in output.keys():
@@ -227,7 +256,7 @@ for vv in output.keys():
 
 # populate the output object
 mycase.output = {}
-for vv in ['AGNPP_Spruce','AGNPP_Tamarack','AGNPP_Shrub','NPP_moss','BGNPP_TreeShrub','HR']:
+for vv in sim_var_list:
    slope, intercept = regress_vectorized(tair, output[vv])
    slope_co2, intercept_co2 = regress_vectorized(tair_co2, output[vv+'_CO2'])
 
@@ -237,22 +266,23 @@ for vv in ['AGNPP_Spruce','AGNPP_Tamarack','AGNPP_Shrub','NPP_moss','BGNPP_TreeS
 #------UQ -----------------------------
 
 #Train surrogate models
-myvars = list(mycase.output.keys())
-mycase.train_surrogate(myvars)
+gsa_vars = list(mycase.output.keys())
+mycase.train_surrogate(gsa_vars)
 
 #Save surrogate models because this takes a long time
 mycase.create_pkl(outdir=mycase.OLMTdir+'/pklfiles/')
 
 #run GSA
-mycase.GSA(myvars)
+mycase.GSA(gsa_vars)
 #plot GSA
-mycase.plot_GSA(myvars)
+mycase.plot_GSA(gsa_vars)
 
 #Set intial values for parameters
 parms=((np.array(mycase.ensemble_pmax)+np.array(mycase.ensemble_pmin))/2)
 
 #Run MCMC for the varibles of interest
-mycase.MCMC(parms, myvars, 100000)
+mcmc_vars = [f'{v}_{stat}' for v in obs_var_list for stat in ('slope', 'intercept')]
+mycase.MCMC(parms, mcmc_vars, 100000)
 
 #Save postprocessed output
 mycase.create_pkl(outdir=mycase.OLMTdir+'/pklfiles/')

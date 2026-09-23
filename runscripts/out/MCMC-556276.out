@@ -1,0 +1,206 @@
+Correlations for training data: AGNPP_Spruce_slope
+0 0.9148167566066171
+1 0.9169313500393367
+
+Correlations for testing data: AGNPP_Spruce_slope
+0 0.8213481474012831
+1 0.8392853893694063
+Correlations for training data: AGNPP_Spruce_intercept
+0 0.9868396754361078
+1 0.9878289567804754
+
+Correlations for testing data: AGNPP_Spruce_intercept
+0 0.9462246456916197
+1 0.9511474545031979
+Correlations for training data: AGNPP_Tamarack_slope
+0 0.8782211222382633
+1 0.8471485828508379
+
+Correlations for testing data: AGNPP_Tamarack_slope
+0 0.8738265848346283
+1 0.8495894820104231
+Correlations for training data: AGNPP_Tamarack_intercept
+0 0.9156312530113436
+1 0.9053428028658598
+
+Correlations for testing data: AGNPP_Tamarack_intercept
+0 0.9088644637087623
+1 0.9044292745570869
+Correlations for training data: AGNPP_Shrub_slope
+0 0.923342111528955
+1 0.922529680031593
+
+Correlations for testing data: AGNPP_Shrub_slope
+0 0.8663361935940596
+1 0.8678323560890844
+Correlations for training data: AGNPP_Shrub_intercept
+0 0.9193013367556453
+1 0.9157075797270824
+
+Correlations for testing data: AGNPP_Shrub_intercept
+0 0.8922798445657879
+1 0.8860921678776195
+Correlations for training data: NPP_moss_slope
+0 0.9511173631637515
+1 0.9582775378161044
+
+Correlations for testing data: NPP_moss_slope
+0 0.879497740652909
+1 0.9126645264713688
+Correlations for training data: NPP_moss_intercept
+0 0.956366285925975
+1 0.9626415667323229
+
+Correlations for testing data: NPP_moss_intercept
+0 0.8871448166510457
+1 0.9088052877933058
+Correlations for training data: BGNPP_TreeShrub_slope
+0 0.8826704695362737
+1 0.8861414709195982
+
+Correlations for testing data: BGNPP_TreeShrub_slope
+0 0.8145539748844356
+1 0.8216686374140563
+Correlations for training data: BGNPP_TreeShrub_intercept
+0 0.9397308156661576
+1 0.9398816665862598
+
+Correlations for testing data: BGNPP_TreeShrub_intercept
+0 0.8971657213316383
+1 0.8957521292979876
+Correlations for training data: HR_slope
+0 0.9630733923309917
+1 0.9656878457770319
+
+Correlations for testing data: HR_slope
+0 0.9522574714785245
+1 0.9583582740536292
+Correlations for training data: HR_intercept
+0 0.844830872177182
+1 0.8407394550146541
+
+Correlations for testing data: HR_intercept
+0 0.7453914342499639
+1 0.7556719437229964
+Correlations for training data: AGBiomass_Spruce_slope
+0 0.9145037314839249
+1 0.9240146782366626
+
+Correlations for testing data: AGBiomass_Spruce_slope
+0 0.7875480596441535
+1 0.819276464117828
+Correlations for training data: AGBiomass_Spruce_intercept
+0 0.9910447564898194
+1 0.9913694785958997
+
+Correlations for testing data: AGBiomass_Spruce_intercept
+0 0.968677613838509
+1 0.9696810588134643
+Correlations for training data: AGBiomass_Tamarack_slope
+0 0.9053079739749618
+1 0.8861167895575259
+
+Correlations for testing data: AGBiomass_Tamarack_slope
+0 0.892685583993776
+1 0.8781276041028856
+Correlations for training data: AGBiomass_Tamarack_intercept
+0 0.9369437436941155
+1 0.9327177992061398
+
+Correlations for testing data: AGBiomass_Tamarack_intercept
+0 0.9519331147240654
+1 0.9520529180940521
+Correlations for training data: AGBiomass_Shrub_slope
+0 0.9226360446839014
+1 0.9245566102033523
+
+Correlations for testing data: AGBiomass_Shrub_slope
+0 0.8709765352082642
+1 0.8713590303942289
+Correlations for training data: AGBiomass_Shrub_intercept
+0 0.984587077631699
+1 0.9842229212690932
+
+Correlations for testing data: AGBiomass_Shrub_intercept
+0 0.9609539556856482
+1 0.9602782251955476
+Correlations for training data: LAImax_Spruce_slope
+0 0.9042502542621936
+1 0.9164360673051704
+
+Correlations for testing data: LAImax_Spruce_slope
+0 0.7657080901172465
+1 0.7977249387600935
+Correlations for training data: LAImax_Spruce_intercept
+0 0.988439437284195
+1 0.989255781019881
+
+Correlations for testing data: LAImax_Spruce_intercept
+0 0.9490296073273141
+1 0.9525060092141038
+Correlations for training data: LAImax_Tamarack_slope
+0 0.9413259168495789
+1 0.9372059256205431
+
+Correlations for testing data: LAImax_Tamarack_slope
+0 0.9182724960840516
+1 0.9171155101833652
+Correlations for training data: LAImax_Tamarack_intercept
+0 0.9296487466786075
+1 0.9149744067995783
+
+Correlations for testing data: LAImax_Tamarack_intercept
+0 0.9045770315963592
+1 0.8942285009190774
+Correlations for training data: LAImax_Shrub_slope
+0 0.9559464844859117
+1 0.9601366038963727
+
+Correlations for testing data: LAImax_Shrub_slope
+0 0.9249172742882512
+1 0.926954840073444
+Correlations for training data: LAImax_Shrub_intercept
+0 0.9207239356962645
+1 0.9153726501165425
+
+Correlations for testing data: LAImax_Shrub_intercept
+0 0.8902676764969604
+1 0.883643884092042
+0 12 -0.5
+1 12 -0.5
+2 12 0.05
+3 12 0.3
+4 12 0.3
+5 12 0.3
+6 12 0.05
+7 12 0.05
+8 12 0.05
+9 12 0.005
+10 12 0.005
+11 12 0.05
+AGNPP_Spruce_slope
+AGNPP_Spruce_intercept
+AGNPP_Tamarack_slope
+AGNPP_Tamarack_intercept
+AGNPP_Shrub_slope
+AGNPP_Shrub_intercept
+NPP_moss_slope
+NPP_moss_intercept
+BGNPP_TreeShrub_slope
+BGNPP_TreeShrub_intercept
+HR_slope
+HR_intercept
+AGBiomass_Spruce_slope
+AGBiomass_Spruce_intercept
+AGBiomass_Tamarack_slope
+AGBiomass_Tamarack_intercept
+AGBiomass_Shrub_slope
+AGBiomass_Shrub_intercept
+LAImax_Spruce_slope
+LAImax_Spruce_intercept
+LAImax_Tamarack_slope
+LAImax_Tamarack_intercept
+LAImax_Shrub_slope
+LAImax_Shrub_intercept
+Ratio of accepted steps to total steps:
+0.32523

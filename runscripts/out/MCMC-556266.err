@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/ywo/models/OLMT/runscripts/run_SPRUCE_MYCI_ensemble_MCMC.py", line 242, in <module>
+    output[vv] = np.concatenate(output[vv], axis=0)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: need at least one array to concatenate
