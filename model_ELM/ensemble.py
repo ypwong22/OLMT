@@ -71,7 +71,7 @@ def create_ensemble_script(self, walltime=24):
         myfile.write('#SBATCH --time='+str(walltime)+':00:00\n')
         myfile.write('#SBATCH -N '+str(nnodes)+'\n')
         myfile.write('#SBATCH --ntasks-per-node='+str(self.npernode)+'\n')
-        myfile.write('#SBATCH -c '+str(self.np)+'\n')
+        myfile.write('#SBATCH -c 1\n')
         myfile.write('#SBATCH -J '+self.casename+'\n')
         myfile.write('#SBATCH -o %x-%J.out\n')
         myfile.write('#SBATCH -e %x-%J.err\n')
@@ -130,7 +130,7 @@ def create_multisite_script(self,sites,scriptdir, walltime=24):
         myfile.write('#SBATCH --time='+str(walltime)+':00:00\n')
         myfile.write('#SBATCH -N '+str(nnodes)+'\n')
         myfile.write('#SBATCH --ntasks-per-node='+str(self.npernode)+'\n')
-        myfile.write('#SBATCH -c '+str(self.np)+'\n')
+        myfile.write('#SBATCH -c 1\n')
         myfile.write('#SBATCH -J '+self.casename.replace('_'+self.site,'')+'\n')
         myfile.write('#SBATCH -o %x-%J.out\n')
         myfile.write('#SBATCH -e %x-%J.err\n')
@@ -172,8 +172,13 @@ def create_multisite_script(self,sites,scriptdir, walltime=24):
       if (self.noslurm):
         myfile.write(self.exeroot+'/e3sm.exe > '+self.rundir+'/e3sm_log.txt &\n\n')
       else:
-        myfile.write('srun -N 1 -n '+str(self.np)+' -c 1 --cpu-bind=threads '+self.exeroot+'/e3sm.exe > '+ \
-                self.rundir+'/e3sm_log.txt &\n\n')
+        run_nnodes = nnodes if sites[0] == '' else 1
+        if run_nnodes > 1:
+            myfile.write('srun --distribution=block:block -N '+str(run_nnodes)+' -n '+str(self.np)+' -c 1 --cpu-bind=threads '+self.exeroot+'/e3sm.exe > '+ \
+                         self.rundir+'/e3sm_log.txt &\n\n')
+        else:
+            myfile.write('srun -N '+str(run_nnodes)+' -n '+str(self.np)+' -c 1 --cpu-bind=threads '+self.exeroot+'/e3sm.exe > '+ \
+                         self.rundir+'/e3sm_log.txt &\n\n')
     myfile.write('wait\n')
     myfile.close()
     os.system('chmod u+x '+fname)

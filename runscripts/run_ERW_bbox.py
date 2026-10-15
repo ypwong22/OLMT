@@ -9,13 +9,14 @@ import numpy as np
 
 #Get default directories, automatically detect machine if machine_name=''
 #machine, rootdir, inputdata = get_machine_info(machine_name='')
-machine='cades-baseline'
-rootdir='/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM'
-inputdata=rootdir+'/inputdata'
+machine='pathfinder'
+#rootdir='/scratch/hpcl-cli185/ywo/E3SM_ERW'
+rootdir='/projects/hpcl-cli185/users/ywo/ERW_LDRD'
+inputdata='/projects/hpcl-cli185/proj-shared/ywo/E3SM/inputdata'
 
 #set rootdir and inputdata below if you want to override defaults
-caseroot= rootdir+'/case_dirs'
-runroot = rootdir+'/output'
+caseroot= rootdir+'/e3sm_cases'
+runroot = rootdir+'/e3sm_run'
 #TODO:  add option to clone repository
 modelroot = os.environ['HOME']+'/models/E3SM_ERW'  #Existing E3SM code directory
 
@@ -27,7 +28,8 @@ exeroot = ''
 
 runtype = 'latlon_bbox'        #site,latlon_list,latlon_bbox 
 mettype = 'crujra'             #Site or reanalysis product to use (site, gswp3, crujra)
-case_suffix = ''         #Identifier for cases (leave blank if none)
+#case_suffix = 'quickTest'      #Identifier for cases (leave blank if none)
+case_suffix = ''
 
 if (runtype == 'site'):
   sites = 'all'           #Site name, list of site names, or 'all' for all sites in site group
@@ -49,7 +51,7 @@ else:
     lat_bounds = [37.25,38.75]
     lon_bounds = [-82.75,-80.25]
   elif region_name == 'conus':
-    numproc = 512
+    numproc = 480
     lat_bounds = [23.0,54.5]
     lon_bounds = [-125.5,-66.5]
 res = 'hcru_hcru'          #Resolution of global files to extract from
@@ -57,15 +59,26 @@ res = 'hcru_hcru'          #Resolution of global files to extract from
 use_cpl_bypass = True      #Use Coupler bypass for meteorology
 use_erw        = True      #Use enhanced rock weathering code
 if (use_erw):
-  case_suffix += 'erw'
+  if case_suffix == '':
+    case_suffix = 'erw'
+  else:
+    case_suffix += '_erw'
 use_SP         = False     #Use Satellite phenolgy mode (doesn't yet work with FATES-SP)
 use_fates      = False     #Use FATES compsets
 fates_nutrient = True      #Use FATES nutrient (parteh_mode = 2)
 
-nyears_ad      =  60 #200      #number of years for ad spinup
-nyears_final   =  60 # 250      #number of years for final spinup OR for SP run
-nyears_trans   =  20 # 173      #number of years for transient run 
-                           #  If -1, the final year will be the last year of forcing data.
+if case_suffix.startswith('quickTest'):
+  nyears_ad      =  60       #number of years for ad spinup
+  nyears_final   =  60       #number of years for final spinup OR for SP run
+  nyears_trans   =  20       #number of years for transient run 
+                             #  If -1, the final year will be the last year of forcing data.
+else:
+  nyears_ad      =  200      #number of years for ad spinup
+  nyears_final   =  250      #number of years for final spinup OR for SP run
+  nyears_trans   =  173      #number of years for transient run 
+                             #  If -1, the final year will be the last year of forcing data.
+
+
 run_startyear  = 1850      #Starting year for transient run OR for SP run
 
 #---------------------Optional: change the MPI lib-----------------------------------
@@ -82,22 +95,30 @@ mpilib='openmpi' #'openmpi-amanzitpls'
 
 case_options={}
 #Use Custom CONUS files
-case_options['surfdata_global'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/surfdata_map/surfdata_conus_erw_on_simyr1850_c211019.nc_G'
-case_options['domain_global'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/inputdata/share/domains/domain.clm/domain.lnd.conus_erw_jra.240712.nc'
-# a random case
-#case_options['pftdyn_global'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/surfdata_map/erw_ensemble_JRA55/landuse.conus_erw_on_combined_simyr1850-2100_c240508_ensemble_1.nc'
+case_options['surfdata_global'] = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/surfdata_map/surfdata_conus_erw_on_simyr1850_c211019.nc_G'
+case_options['domain_global'] = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/inputdata/share/domains/domain.clm/domain.lnd.conus_erw_jra.240712.nc'
 # applies 10 kg/m2 in 1860 to test
-case_options['pftdyn_global'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/surfdata_map/erw_ensemble_JRA55/landuse.conus_erw_on_combined_simyr1850-2100_c240508_ensemble_test.nc'
-case_options['metdir'] = '/gpfs/wolf2/cades/cli185/world-shared/e3sm/inputdata/atm/datm7/atm_forcing.CRUJRA_trendy_2023/cpl_bypass_full'
+if case_suffix.startswith('quickTest'):
+  case_options['pftdyn_global'] = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/surfdata_map/erw_ensemble_JRA55/landuse.conus_erw_on_combined_simyr1850-2100_c240508_ensemble_test.nc'
+else:
+  # a random case
+  case_options['pftdyn_global'] = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/surfdata_map/erw_ensemble_JRA55/landuse.conus_erw_on_combined_simyr1850-2100_c240508_ensemble_1.nc'
+case_options['metdir'] = '/projects/hpcl-cli185/world-shared/e3sm/inputdata/atm/datm7/atm_forcing.CRUJRA_trendy_2023/cpl_bypass_full/full'
 if (use_erw):
   case_options['use_erw'] = '.true.'
   case_options['year_start_erw'] = 1850
-  case_options['nyear_erw_calibrate'] = 5 # 43
-  case_options['elm_erw_paramfile'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/paramdata/clm_erw_params_c250730.nc'
+  case_options['nyear_erw_calibrate'] = 20 # 43
+  case_options['elm_erw_paramfile'] = '/projects/hpcl-cli185/proj-shared/ywo/E3SM/inputdata/lnd/clm2/paramdata/clm_erw_params_c250730.nc'
   case_options['use_erw_verbose'] = 0
   case_options['builtin_site'] = 0
   case_options['check_dynpft_consistency'] = '.false.'
   # case_options['finidat'] = '/gpfs/wolf2/cades/cli185/proj-shared/ywo/E3SM/output/20250425_conus_ICB1850CNPRDCTCBC_3yearerw/run/20250425_conus_ICB1850CNPRDCTCBC_3yearerw.elm.r.0401-01-01-00000.nc'
+
+#Save only annual output to speed up simulation
+case_options['hist_nhtfrq'] = '-8760,-8760,-8760'
+case_options['hist_mfilt'] = '1,1,1'
+case_options['hist_avgflag_pertape'] = "'A','A','A'"
+
 
 # will be added to daily column and PFT level outputs
 # add _pft for PFT-specific variables
@@ -202,7 +223,7 @@ ensemble_file  = ''     #File containing samples (if blank, OLMT will generate o
 postproc_vars  = ['GPP','ER','NPP','NEE','TLAI','FSH','EFLX_LH_TOT']  #Variables to automatically post-process, applied to last case or treatments
 postproc_startyear = 2000
 postproc_endyear   = 2007
-postproc_freq      = 'monthly'   #Can be daily, monthly, annual
+postproc_freq      = 'annual'   #Can be daily, monthly, annual
 
 #----------------------Optional: define treatment cases --------------------------------
 #

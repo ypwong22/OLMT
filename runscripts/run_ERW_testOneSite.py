@@ -33,7 +33,7 @@ mettype = 'site'               #Site or reanalysis product to use (site, gswp3, 
 #case_suffix = '10year_5cm_multInit_FMAX' # _VertOMappCtrl'
 #case_suffix = '3year_rmethod1_10cm' # _VertOMappCtrl'
 #case_suffix = 'z0mr_lowSolRadFMAX' # _VertOMappCtrl'
-case_suffix =  '' # '_noMassCharge' # '_noLowRate_10yearCalib_noMassCharge' # 'phi0.2_div10000' # 'phi0.002', 'DSiO2', 
+case_suffix =  'appCtrl' # '_noMassCharge' # '_noLowRate_10yearCalib_noMassCharge' # 'phi0.2_div10000' # 'phi0.002', 'DSiO2', 
 #case_suffix = 'z0mr_appCtrl'
 #case_suffix = '6year_rmethod1_appCtrl'
 #case_suffix = '6year_rmethod1_2xCO2_appCtrl' # used "co2_atm = 2 * top_as%pco2bot(t) / 101325"
