@@ -18,9 +18,11 @@ def GSA(self, myvars, n_saltelli=8192):
         pbounds[p,0]=self.ensemble_pmin[p]
         pbounds[p,1]=self.ensemble_pmax[p]
 
+    parameter_labels = [f'{name}[pft={pft}]' for name, pft in
+                        zip(self.ensemble_parms, self.ensemble_pfts)]
     problem = {
             'num_vars': self.nparms_ensemble,
-            'names': self.ensemble_parms,
+            'names': parameter_labels,
             'bounds': pbounds
             }
     psamples = saltelli.sample(problem, n_saltelli)
@@ -73,7 +75,7 @@ def plot_GSA(self, myvars):
                 bottom += self.sens_main[v][p, :]
                 
                 # Create a legend entry
-                patches.append(mpatches.Patch(facecolor=color, hatch=hatch, edgecolor='black', label=self.ensemble_parms[p] + str(self.ensemble_pfts[p])))
+                patches.append(mpatches.Patch(facecolor=color, hatch=hatch, edgecolor='black', label=f'{self.ensemble_parms[p]}[pft={self.ensemble_pfts[p]}]'))
             
             # Adjust the axis and labels
             ax.set_xticks(x_pos)
@@ -114,7 +116,7 @@ def plot_GSA(self, myvars):
                 bottom += self.sens_tot[v][p, :]
 
                 # Create a legend entry
-                patches.append(mpatches.Patch(facecolor=color, hatch=hatch, edgecolor='black', label=self.ensemble_parms[p] + str(self.ensemble_pfts[p])))
+                patches.append(mpatches.Patch(facecolor=color, hatch=hatch, edgecolor='black', label=f'{self.ensemble_parms[p]}[pft={self.ensemble_pfts[p]}]'))
 
             # Adjust the axis and labels
             ax.set_xticks(x_pos)

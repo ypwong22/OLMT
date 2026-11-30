@@ -88,13 +88,30 @@ def create_ensemble_script(self, walltime=24):
     else:
         myfile.write('#SBATCH -t '+str(walltime)+':00:00\n')
         myfile.write('#SBATCH -p '+self.queue+'\n')
+        if ('pathfinder' in self.machine):
+            # pathfinder's slurm has no default QOS; config_batch.xml's own
+            # CIME-generated .case.run already passes '-q normal', but this
+            # hand-written multisite/ensemble script needs it added explicitly.
+            myfile.write('#SBATCH -q normal\n')
         if (self.project != ''):
             myfile.write('#SBATCH -A '+self.project+'\n')
     myfile.write('#SBATCH -J '+self.casename+'\n')
-    myfile.write('#SBATCH --nodes='+str(nnodes)+'\n')  
+    myfile.write('#SBATCH --nodes='+str(nnodes)+'\n')
+    if ('pathfinder' in self.machine):
+        # pathfinder's slurm also requires an explicit task count and
+        # cpus-per-task at the sbatch level (--nodes alone is not enough),
+        # unlike other machines. Matches the '-c 1' already used by every
+        # srun call below.
+        myfile.write('#SBATCH -n '+str(self.np_ensemble*self.np)+'\n')
+        myfile.write('#SBATCH -c 1\n')
+        myfile.write('#SBATCH --mem-per-cpu=0gb\n')
+        myfile.write('#SBATCH --constraint=BL\n')
 
     myfile.write('cd '+self.caseroot+'/'+self.casename+'\n')
-    myfile.write('export LD_LIBRARY_PATH='+ldpath+'\n\n')
+    myfile.write('export LD_LIBRARY_PATH='+ldpath+'\n')
+    # LSTM debug writes per-process logs to node-local /tmp; disable it for
+    # ensemble runs unless explicitly enabled in a different launch script.
+    myfile.write('export ELM_LSTM_DEBUG=0\n\n')
     myfile.write('./preview_namelists\n\n')
     myfile.write('ulimit -n '+str(self.nsamples+1024)+'\n')
     myfile.write('cd '+self.OLMTdir+'\n')
@@ -133,11 +150,26 @@ def create_multisite_script(self,sites,scriptdir,cases_compare="",walltime=24):
     else:
         myfile.write('#SBATCH -t '+str(walltime)+':00:00\n')
         myfile.write('#SBATCH -p '+self.queue+'\n')
+        if ('pathfinder' in self.machine):
+            # pathfinder's slurm has no default QOS; config_batch.xml's own
+            # CIME-generated .case.run already passes '-q normal', but this
+            # hand-written multisite/ensemble script needs it added explicitly.
+            myfile.write('#SBATCH -q normal\n')
+            myfile.write('#SBATCH --constraint=BL\n')
         if (self.project != ''):
             myfile.write('#SBATCH -A '+self.project+'\n')
 
     myfile.write('#SBATCH -J '+self.casename.replace('_'+self.site,'')+'\n')
     myfile.write('#SBATCH --nodes='+str(nnodes)+'\n')
+    if ('pathfinder' in self.machine):
+        # pathfinder's slurm also requires an explicit task count and
+        # cpus-per-task at the sbatch level (--nodes alone is not enough),
+        # unlike other machines. Matches the '-c 1' already used by every
+        # srun call below.
+        ntasks = (len(sites)*self.np) if sites[0] != '' else self.np
+        myfile.write('#SBATCH -n '+str(ntasks)+'\n')
+        myfile.write('#SBATCH -c 1\n')
+        myfile.write('#SBATCH --mem-per-cpu=0gb\n')
     myfile.write('cd '+self.caseroot+'/'+self.casename+'\n')
     myfile.write('export LD_LIBRARY_PATH='+ldpath+'\n\n')
     for s in sites:
@@ -163,7 +195,12 @@ def create_multisite_script(self,sites,scriptdir,cases_compare="",walltime=24):
         myfile.write('mpiexec -n '+str(self.np)+' '+self.exeroot+'/e3sm.exe > '+ \
            self.rundir+'/e3sm_log.txt &\n\n')
       else:
-        myfile.write('srun -n '+str(self.np)+' -c 1 '+self.exeroot+'/e3sm.exe > '+ \
+        # pathfinder's slurm enforces strict core-granularity cpu binding by
+        # default, which srun can fail to satisfy for a 1-task/1-cpu step
+        # ("CPU binding outside of job step allocation"). Disable binding
+        # there; other machines keep the default.
+        cpu_bind = ' --cpu-bind=none' if ('pathfinder' in self.machine) else ''
+        myfile.write('srun -n '+str(self.np)+' -c 1'+cpu_bind+' '+self.exeroot+'/e3sm.exe > '+ \
                 self.rundir+'/e3sm_log.txt &\n\n')
     myfile.write('wait\n')
     myfile.write('cd '+self.OLMTdir+'\n')
@@ -250,15 +287,18 @@ def ensemble_copy(self, ens_num):
                   surffile_orig = orig_dir+'/'+surffile_orig[2:]
                 surffile_new = ens_dir+'/surfdata_'+gst[1:]+'.nc'
                 os.system('cp '+surffile_orig+' '+surffile_new)
-                os.system('nccopy -3 '+surffile_new+' '+surffile_new+'_tmp')
-                os.system('mv '+surffile_new+'_tmp '+surffile_new)
+                # The SPRUCE surface file uses NetCDF-4 types that cannot be
+                # converted to classic NetCDF; keep the valid copied file.
                 myoutput.write(" fsurdat = '"+surffile_new+"'\n")
                 surffile = ens_dir+'/surfdata_'+gst[1:]+'.nc'
             elif ('finidat = ' in s and self.has_finidat):
-                finidat_file_path = os.path.abspath(self.rundir_UQ)+'/../'+self.dependcase+'/g'+gst[1:]
+                finidat_file_path = os.path.normpath(
+                    os.path.join(self.rundir_UQ, '..', self.dependcase, 'g'+gst[1:]))
                 finidat_file_name = self.finidat.split('/')[-1]
                 #finidat_file_orig = self.finidat
                 finidat_file_new  = finidat_file_path+'/'+finidat_file_name 
+                if len(finidat_file_new) >= 256:
+                    raise ValueError('finidat path exceeds the ELM 256-character limit: '+finidat_file_new)
                 #if ('ad_spinup' in self.dependcase): 
                 #        os.system('python adjust_restart.py --rundir '+finidat_file_path+' --casename '+ \
                 #            self.dependcase)

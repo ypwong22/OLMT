@@ -110,6 +110,8 @@ class ELMcase():
         self.obs_err={}
         self.surrogate={}
         self.postproc_vars=[]
+        self.postproc_pfts=[0]
+        self.postproc_timeaverage=1
         self.postproc_startyear=-1
         self.postproc_endyear=9999
         self.namelist_options=namelist_options
@@ -126,7 +128,6 @@ class ELMcase():
       self.nsamples = np.shape(self.samples)[1]
     self.np_ensemble=np_ensemble
     create_ensemble_script(self)
-    self.get_default_parms()
     #Variables for surrogate model
     self.pscaler={}
     self.yscaler={}
@@ -408,7 +409,7 @@ class ELMcase():
       elif (finidat != ''):
         self.finidat = finidat
         self.finidat_year = int(finidat[-19:-15])
-        self.finidat_yst=str(10000+finidat_year)[1:]
+        self.finidat_yst=str(10000+self.finidat_year)[1:]
       self.has_finidat=True
 
 #-----------------------------------------------------------------------------------------
