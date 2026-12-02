@@ -6,6 +6,7 @@ import model_ELM
 from optparse import OptionParser
 import matplotlib.pyplot as plt
 from string import ascii_lowercase
+plt.rcParams.update({'font.size': 18})
 
 
 def plot_GSA_treatment(plot):
@@ -23,7 +24,7 @@ def plot_GSA_treatment(plot):
 
     #Plot main sensitivity indices
     fig, axes = plt.subplots(2, 3, figsize = (20, 11), sharex = True, sharey = True)
-    fig.subplots_adjust(wspace = 0.5)
+    fig.subplots_adjust(hspace = 0.5, wspace=0.1)
     for i, (pft,pftname) in enumerate(zip([2, 3, 11, 12, 0], pft_names + ['Column'])):
         subset = np.where(np.array(mycase.ensemble_pfts) == pft)[0]
 
@@ -43,15 +44,18 @@ def plot_GSA_treatment(plot):
         ax.set_xticks(x_pos)
         ax.set_xticklabels(ticklabels, rotation=90)
         ax.set_title(f'{pftname} parameters')
-        ax.legend(loc = [1.05, 0.5])
+        if i == 4:
+            ax.legend(loc = 'lower left', bbox_to_anchor=(1.05, 0.2), ncol=1)
+        else:
+            ax.legend(loc = 'lower left', bbox_to_anchor=(0., 1.08), ncol=2)
     for ax, lab in zip(np.ravel(axes)[:-1], ascii_lowercase):
-        ax.text(-0.15, 1.05, f'{lab})', transform=ax.transAxes, fontsize = 16)
+        ax.text(-0.05, 1.05, f'{lab})', transform=ax.transAxes, fontsize = 18)
     axes.flat[-1].axis('off')
-    plt.savefig(f'sens_main_20240723_SPRUCE_MIP_{plot}.png')
+    plt.savefig(f'sens_main_20240723_SPRUCE_MIP_{plot}.png', bbox_inches='tight')
 
     #Total sensitivity indices
     fig, axes = plt.subplots(2, 3, figsize = (20, 11), sharex = True, sharey = True)
-    fig.subplots_adjust(wspace = 0.5)
+    fig.subplots_adjust(hspace = 0.5, wspace=0.1)
     for i, (pft,pftname) in enumerate(zip([2, 3, 11, 12, 0], pft_names + ['Column'])):
         subset = np.where(np.array(mycase.ensemble_pfts) == pft)[0]
 
@@ -71,11 +75,14 @@ def plot_GSA_treatment(plot):
         ax.set_xticks(x_pos)
         ax.set_xticklabels(ticklabels, rotation=90)
         ax.set_title(f'{pftname} parameters')
-        ax.legend(loc = [1.05, 0.5])
+        if i == 4:
+            ax.legend(loc = 'lower left', bbox_to_anchor=(1.05, 0.2), ncol=1)
+        else:
+            ax.legend(loc = 'lower left', bbox_to_anchor=(0., 1.08), ncol=2)
     for ax, lab in zip(np.ravel(axes)[:-1], ascii_lowercase):
-        ax.text(-0.15, 1.05, f'{lab})', transform=ax.transAxes, fontsize = 16)
+        ax.text(-0.05, 1.05, f'{lab})', transform=ax.transAxes, fontsize = 18)
     axes.flat[-1].axis('off')
-    plt.savefig(f'sens_tot_20240723_SPRUCE_MIP_{plot}.png')
+    plt.savefig(f'sens_tot_20240723_SPRUCE_MIP_{plot}.png', bbox_inches='tight')
 
 
 #Python code used to manage the ensemble simulations 
@@ -83,7 +90,8 @@ def plot_GSA_treatment(plot):
 
 parser = OptionParser()
 
-runroot='/gpfs/wolf2/cades/cli185/proj-shared/zdr/SPRUCE/e3sm_run/UQ'
+#runroot='/gpfs/wolf2/cades/cli185/proj-shared/zdr/SPRUCE/e3sm_run/UQ'
+runroot='/projects/hpcl-cli185/proj-shared/zdr/SPRUCE/e3sm_run/UQ'
 
 VAR_COL = ['NEE','NPP','CH4PROD','FCH4','HR']
 VAR_PFT = ['NPP', 'TLAI', 'TOTVEGC']
@@ -113,9 +121,12 @@ for i, plot in enumerate(PLOT_LIST):
   
     if regen_pkl:
 
-        myfile=open('/ccsopen/home/zdr/models/OLMT/pklfiles/20240723_US-SPR_ICB20TRCNPRDCTCBC' + \
+        #myfile=open('/ccsopen/home/zdr/models/OLMT/pklfiles/20240723_US-SPR_ICB20TRCNPRDCTCBC' + \
+        #            f'_{plot}.pkl','rb')
+        myfile=open('/projects/hpcl-cli185/proj-shared/zdr/OLMT/pklfiles/20240723_US-SPR_ICB20TRCNPRDCTCBC' + \
                     f'_{plot}.pkl','rb')
         mycase=pickle.load(myfile)
+        
         myfile.close()
 
         print(mycase.casename)
@@ -154,7 +165,7 @@ for i, plot in enumerate(PLOT_LIST):
         BLOCK = 160
         collection_all = np.full([mycase.nsamples, nvars], np.nan)
         for part in range(mycase.nsamples // BLOCK):
-            temp = np.load(os.path.join(os.environ['PROJDIR'], 'ELM_Phenology', 'output', 'extract',
+            temp = np.load(os.path.join(os.environ['PROJDIR'], 'ELM_Nutrients', 'output', 'extract',
                                         '20240723', f'uncertainty_extraction_part{part:03g}.bin'),
                             allow_pickle=True)
             # Only take the values at this plot

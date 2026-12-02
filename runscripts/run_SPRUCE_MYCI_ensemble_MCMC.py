@@ -36,6 +36,7 @@ postproc_sim       = False # True - postprocess each treatment run to obtain the
 myfile=open(os.path.join(os.environ['HOME'],'models','OLMT','pklfiles', case_base+'.pkl'),'rb')
 mycase=pickle.load(myfile)
 
+
 # -------------------------------------------------------------------------------------
 # Observed values
 # -------------------------------------------------------------------------------------
@@ -130,7 +131,8 @@ if case_suffix == 'allocation':
                     'AGBiomass_Spruce', 'AGBiomass_Tamarack', 'AGBiomass_Shrub', 'LAImax_Spruce', 'LAImax_Tamarack', 'LAImax_Shrub']
     sim_var_list = ['AGNPP_Spruce','AGNPP_Tamarack','AGNPP_Shrub','NPP_moss','BGNPP_TreeShrub','HR',
                     'AGBiomass_Spruce', 'AGBiomass_Tamarack', 'AGBiomass_Shrub', 'LAImax_Spruce', 'LAImax_Tamarack', 'LAImax_Shrub',
-                    'FROOTC_Spruce','FROOTC_Tamarack','FROOTC_Shrub','CROOTC_Spruce','CROOTC_Tamarack','CROOTC_Shrub']
+                    'FROOTC_Spruce','FROOTC_Tamarack','FROOTC_Shrub','CROOTC_Spruce','CROOTC_Tamarack','CROOTC_Shrub',
+                    'GPP_Spruce','GPP_Tamarack','GPP_Shrub','AR_Spruce','AR_Tamarack','AR_Shrub']
 else:
     obs_var_list = sim_var_list = ['AGNPP_Spruce','AGNPP_Tamarack','AGNPP_Shrub','NPP_moss','BGNPP_TreeShrub','HR']
 for vv in obs_var_list:
@@ -248,6 +250,14 @@ for case, plot in zip(case_treatments, plot_treatments):
      output['CROOTC_Tamarack'+suffix].append((temp.output['LIVECROOTC_pft3'] + temp.output['DEADCROOTC_pft3']) * 0.14)
      output['CROOTC_Shrub'+suffix].append((temp.output['LIVECROOTC_pft11'] + temp.output['DEADCROOTC_pft11']) * 0.25)
 
+     output['GPP_Spruce'+suffix].append(temp.output['GPP_pft2'] * 0.36)
+     output['GPP_Tamarack'+suffix].append(temp.output['GPP_pft3'] * 0.14)
+     output['GPP_Shrub'+suffix].append(temp.output['GPP_pft11'] * 0.25)
+
+     output['AR_Spruce'+suffix].append(temp.output['AR_pft2'] * 0.36)
+     output['AR_Tamarack'+suffix].append(temp.output['AR_pft3'] * 0.14)
+     output['AR_Shrub'+suffix].append(temp.output['AR_pft11'] * 0.25)
+
 tair = np.concatenate(tair)
 tair_co2 = np.concatenate(tair_co2)
 for vv in output.keys():
@@ -280,7 +290,7 @@ mycase.plot_GSA(gsa_vars)
 #Set intial values for parameters
 parms=((np.array(mycase.ensemble_pmax)+np.array(mycase.ensemble_pmin))/2)
 
-#Run MCMC for the varibles of interest
+##Run MCMC for the varibles of interest
 mcmc_vars = [f'{v}_{stat}' for v in obs_var_list for stat in ('slope', 'intercept')]
 mycase.MCMC(parms, mcmc_vars, 100000)
 
